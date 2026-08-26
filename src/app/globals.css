@@ -1,0 +1,513 @@
+@import "tailwindcss";
+
+/* ============================================================
+   SAGAR777 DESIGN SYSTEM — Phase 1
+   Royal · Elegant · Quiet · Modern Indian · Editorial · Expensive
+
+   This file is the single source of truth for brand color, type,
+   spacing, border and radius tokens. Components should always read
+   these tokens (via the Tailwind utilities they generate, e.g.
+   `bg-wine-600`, `text-ink-soft`, `rounded-card`) rather than
+   hard-coding hex values or arbitrary sizes.
+
+   Full reference with usage guidance: /docs/DESIGN_SYSTEM.md
+   ============================================================ */
+
+:root {
+  /* ---- 1. Canonical brand palette (exact, do not alter) ----
+     Sourced directly from the official SAGAR777 logo: bright
+     magenta field, gold separator, blue descriptor. The site is
+     built around this palette now — magenta is the primary brand
+     color, deep wine/burgundy is reserved for occasional dramatic
+     sections rather than driving the whole UI. */
+  --sagar-magenta: #e91e8c;        /* PRIMARY brand color — CTAs, links, active states */
+  --sagar-magenta-deep: #c91870;   /* secondary magenta — hovers, emphasis */
+  --sagar-wine: #7a183f;           /* deep magenta/wine — dramatic sections only (footer, editorial) */
+  --sagar-ivory: #faf7f1;          /* primary background — bright canvas */
+  --sagar-warm-cream: #f4ebdd;     /* secondary/alternate background */
+  --sagar-antique-gold: #c39a4b;   /* accent — premium detail, used sparingly */
+  --sagar-champagne: #e4cea3;      /* soft gold tint, hovers, tags */
+  --sagar-blue: #3156b5;           /* supporting brand color, from the logo descriptor — sparing use */
+  --sagar-charcoal: #211719;       /* primary text */
+  --sagar-muted: #746a6c;          /* secondary/supporting text */
+  --sagar-white: #ffffff;
+
+  /* ---- 2. Derived scale ----
+     Every shade below is mathematically derived from the ten
+     canonical colors above via color-mix(), so the whole palette
+     stays in lockstep with a single edit. Existing components
+     already consume these variable names (wine-*, gold-*, shell*,
+     ink*) — recalibrating them here is what applies the new bright
+     magenta identity across the app without touching component
+     files one by one. "wine-*" now means "primary magenta scale",
+     kept under its original name to avoid a second design system. */
+  --color-ink: var(--sagar-charcoal);
+  --color-ink-soft: var(--sagar-muted);
+  --color-white: var(--sagar-white);
+
+  --color-wine-50: color-mix(in srgb, var(--sagar-magenta) 6%, white);
+  --color-wine-100: color-mix(in srgb, var(--sagar-magenta) 14%, white);
+  --color-wine-400: color-mix(in srgb, var(--sagar-magenta) 55%, white);
+  --color-wine-600: var(--sagar-magenta);
+  --color-wine-800: var(--sagar-magenta-deep);
+  --color-wine-900: var(--sagar-wine);
+
+  --color-gold-50: color-mix(in srgb, var(--sagar-champagne) 35%, var(--sagar-ivory));
+  --color-gold-100: var(--sagar-champagne);
+  --color-gold-400: color-mix(in srgb, var(--sagar-antique-gold) 78%, white);
+  --color-gold-600: var(--sagar-antique-gold);
+  /* Text-safe gold: --sagar-antique-gold as text on --sagar-ivory is
+     ~2.44:1, which fails WCAG AA at every size — and it's mostly used
+     as small (~11px) tracked-caps labels, exactly where the MOST
+     contrast is needed. Darkened 35% toward black via color-mix();
+     measured ~5.21:1 on --sagar-ivory (AA pass for normal text, well
+     past the 4.5:1 floor). Use for gold text that needs to be read,
+     not gold-600, which stays untouched for decorative/large uses
+     (rules, dividers, icon fills, large backgrounds). */
+  --color-gold-ink: color-mix(in srgb, var(--sagar-antique-gold) 65%, black);
+
+  --color-blue-400: color-mix(in srgb, var(--sagar-blue) 70%, white);
+  --color-blue-600: var(--sagar-blue);
+
+  --color-shell: var(--sagar-ivory);
+  --color-shell-deep: var(--sagar-warm-cream);
+  --color-sand: color-mix(in srgb, var(--sagar-champagne) 55%, var(--sagar-muted) 12%);
+
+  /* Functional accent — success states and discount indicators only.
+     Not part of the nine-color brand palette; kept muted/deep so it
+     never reads as a bright "ecommerce green". Revisit in a later
+     phase if the brief calls for removing it entirely. */
+  --color-emerald-600: #234a3d;
+  --color-emerald-800: #16332a;
+
+  /* ---- 3. Borders & radius ----
+     SAGAR777 is sharp-edged, not rounded: radius is reserved for a
+     single hairline "card" token, everything else stays square. */
+  --radius-card: 2px;
+  --radius-control: 0px;
+  --border-width-hairline: 1px;
+
+  /* ---- 4. Letter-spacing scale ----
+     Formalizes the tracking values already in use across the app
+     (which had drifted to 8 different ad-hoc values) into a named
+     scale for future components to build against. */
+  --tracking-display: -0.01em;  /* serif headings — Cinzel is wide, needs tighter tracking */
+  --tracking-body: 0.01em;      /* running body copy */
+  --tracking-ui: 0.08em;        /* buttons, subheads */
+  --tracking-eyebrow: 0.2em;    /* uppercase micro-labels, nav */
+
+  /* ---- 4b. Label font ----
+     Marcellus was previously only present as a dead fallback in
+     --font-display's stack (`var(--font-cormorant), var(--font-marcellus),
+     serif`) — since next/font always self-hosts and successfully loads
+     Cormorant Garamond, the fallback never actually renders; Marcellus
+     was just an unused font download on every page. Giving it a real,
+     separate role: its more structural/carved letterforms suit short,
+     all-caps micro-labels (eyebrows, "NEW ARRIVALS", "404" style text)
+     better than Cormorant Garamond's thinner, more fragile strokes at
+     that size. --font-display stays Cormorant-only for real headings. */
+  --font-label: var(--font-marcellus), serif;
+
+  /* ---- 5. Festive depth & glow ----
+     Bright-canvas-first: these are used only for the "occasional
+     dramatic sections" the brief calls out (footer, editorial
+     campaign, brand story) — not the hero, not the header, not the
+     announcement bar, which now read as bright magenta/gold on
+     ivory instead. Kept as a rich magenta-burgundy, never near-black. */
+  --sagar-wine-glow: color-mix(in srgb, var(--sagar-wine) 65%, var(--sagar-magenta) 35%);
+  --sagar-ember: color-mix(in srgb, var(--sagar-antique-gold) 60%, #e8a855 40%);
+  --sagar-maroon-deep: color-mix(in srgb, var(--sagar-wine) 88%, black);
+
+  /* Radial ambient glows — warm festive light, always low-opacity and
+     layered rather than a single flat gradient. */
+  --glow-gold-soft: radial-gradient(
+    circle at 50% 40%,
+    color-mix(in srgb, var(--sagar-champagne) 55%, transparent) 0%,
+    color-mix(in srgb, var(--sagar-antique-gold) 22%, transparent) 32%,
+    transparent 68%
+  );
+  --glow-ember: radial-gradient(
+    circle at 50% 45%,
+    color-mix(in srgb, var(--sagar-ember) 40%, transparent) 0%,
+    transparent 60%
+  );
+  --glow-magenta-soft: radial-gradient(
+    circle at 50% 40%,
+    color-mix(in srgb, var(--sagar-magenta) 45%, transparent) 0%,
+    color-mix(in srgb, var(--sagar-magenta-deep) 20%, transparent) 32%,
+    transparent 68%
+  );
+
+  /* Rich magenta-burgundy cinematic surface — reserved for the footer,
+     editorial campaign and brand-story "dramatic section" moments
+     only (per brief §18/§38), never the hero or header. */
+  --surface-wine-cinematic: linear-gradient(
+    160deg,
+    var(--sagar-maroon-deep) 0%,
+    var(--sagar-wine) 45%,
+    var(--sagar-wine-glow) 100%
+  );
+
+  /* Primary CTA surface: bright magenta with a whisper of gold worked
+     into the far edge — the metal comes through on hover/glow only. */
+  --surface-cta: linear-gradient(
+    135deg,
+    var(--sagar-magenta) 0%,
+    color-mix(in srgb, var(--sagar-magenta) 82%, var(--sagar-antique-gold) 18%) 100%
+  );
+
+  /* Bright magenta surface for the announcement bar and other
+     high-energy bands that sit directly on the ivory canvas. */
+  --surface-magenta-band: linear-gradient(
+    100deg,
+    var(--sagar-magenta-deep) 0%,
+    var(--sagar-magenta) 55%,
+    var(--sagar-magenta-deep) 100%
+  );
+
+  --shadow-gold-glow: 0 0 0 1px color-mix(in srgb, var(--sagar-antique-gold) 45%, transparent),
+    0 8px 28px -6px color-mix(in srgb, var(--sagar-antique-gold) 35%, transparent);
+  --shadow-wine-lift: 0 14px 34px -12px color-mix(in srgb, var(--sagar-wine) 55%, transparent);
+  --shadow-magenta-lift: 0 14px 34px -12px color-mix(in srgb, var(--sagar-magenta) 45%, transparent);
+}
+
+@theme inline {
+  --color-background: var(--color-shell);
+  --color-foreground: var(--color-ink);
+
+  --color-ink: var(--color-ink);
+  --color-ink-soft: var(--color-ink-soft);
+  --color-white: var(--color-white);
+
+  --color-wine-50: var(--color-wine-50);
+  --color-wine-100: var(--color-wine-100);
+  --color-wine-400: var(--color-wine-400);
+  --color-wine-600: var(--color-wine-600);
+  --color-wine-800: var(--color-wine-800);
+  --color-wine-900: var(--color-wine-900);
+
+  --color-gold-50: var(--color-gold-50);
+  --color-gold-100: var(--color-gold-100);
+  --color-gold-400: var(--color-gold-400);
+  --color-gold-600: var(--color-gold-600);
+  --color-gold-ink: var(--color-gold-ink);
+
+  --color-blue-400: var(--color-blue-400);
+  --color-blue-600: var(--color-blue-600);
+
+  --color-shell: var(--color-shell);
+  --color-shell-deep: var(--color-shell-deep);
+  --color-sand: var(--color-sand);
+
+  --color-emerald-600: var(--color-emerald-600);
+  --color-emerald-800: var(--color-emerald-800);
+
+  /* Canonical named colors, exposed directly for later phases that
+     want to reach for e.g. `bg-champagne` or `text-charcoal`
+     without going through the numbered scale. */
+  --color-magenta: var(--sagar-magenta);
+  --color-magenta-deep: var(--sagar-magenta-deep);
+  --color-deep-wine: var(--sagar-magenta-deep);
+  --color-wine: var(--sagar-wine);
+  --color-dark-maroon: var(--sagar-wine);
+  --color-ivory: var(--sagar-ivory);
+  --color-warm-cream: var(--sagar-warm-cream);
+  --color-antique-gold: var(--sagar-antique-gold);
+  --color-champagne: var(--sagar-champagne);
+  --color-blue: var(--sagar-blue);
+  --color-charcoal: var(--sagar-charcoal);
+
+  /* Cinzel — regal, carved serif for display headings. Loaded via
+     next/font and mapped to --font-cormorant CSS variable (name kept
+     for backward compatibility with existing components). */
+  --font-display: var(--font-cormorant), serif;
+  --font-label: var(--font-label);
+  --font-sans: var(--font-inter);
+
+  /* Editorial display type scale (serif). Pair with `font-display`.
+     Defined as a supplement to Tailwind's default text-* scale,
+     which continues to cover body/UI sizes. */
+  --text-eyebrow: 0.6875rem;
+  --text-eyebrow--line-height: 1;
+  --text-display-sm: 1.75rem;
+  --text-display-sm--line-height: 1.15;
+  --text-display-md: 2.25rem;
+  --text-display-md--line-height: 1.1;
+  --text-display-lg: 2.75rem;
+  --text-display-lg--line-height: 1.08;
+  --text-display-xl: 3.5rem;
+  --text-display-xl--line-height: 1.05;
+  --text-display-2xl: 4.25rem;
+  --text-display-2xl--line-height: 1.02;
+
+  --tracking-display: var(--tracking-display);
+  --tracking-body: var(--tracking-body);
+  --tracking-ui: var(--tracking-ui);
+  --tracking-eyebrow: var(--tracking-eyebrow);
+
+  --radius-card: var(--radius-card);
+  --radius-control: var(--radius-control);
+
+  --color-ember: var(--sagar-ember);
+  --color-wine-glow: var(--sagar-wine-glow);
+  --color-maroon-deep: var(--sagar-maroon-deep);
+
+  --animate-shimmer-sweep: shimmer-sweep 7s ease-in-out infinite;
+  --animate-drift-slow: drift-float 11s ease-in-out infinite;
+  --animate-drift-slower: drift-float 15s ease-in-out infinite;
+  --animate-glow-pulse: glow-pulse 6s ease-in-out infinite;
+  --animate-marquee: marquee 40s linear infinite;
+}
+
+body {
+  background: var(--color-shell);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+/* Signature divider: a thin double rule referencing a saree border,
+   used sparingly between major sections — never decoratively. */
+.sagar-divider {
+  position: relative;
+  height: 9px;
+  width: 100%;
+}
+.sagar-divider::before,
+.sagar-divider::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--color-gold-400);
+  opacity: 0.6;
+}
+.sagar-divider::before {
+  top: 0;
+}
+.sagar-divider::after {
+  bottom: 0;
+}
+
+/* Reusable card surface for later phases: flat, hairline border,
+   near-zero radius, no shadow — deliberately restrained. */
+.sagar-card {
+  background: var(--color-white);
+  border: var(--border-width-hairline) solid color-mix(in srgb, var(--color-ink) 12%, transparent);
+  border-radius: var(--radius-card);
+}
+
+/* Uppercase micro-label used for eyebrows, section kickers, nav.
+   Uses --font-label (Marcellus) rather than --font-sans: its carved,
+   structural letterforms hold up better at this size/tracking than
+   Inter or Cormorant Garamond, and it gives Marcellus a real job
+   instead of sitting unused in a dead fallback stack. */
+.sagar-eyebrow {
+  font-family: var(--font-label);
+  font-size: var(--text-eyebrow);
+  line-height: 1;
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+}
+
+/* Lining, tabular numerals: Cormorant Garamond renders oldstyle
+   (non-lining) figures by default, which sit unevenly on the
+   baseline and are hard to scan in prices/quantities. Apply wherever
+   the display font touches a number — price displays (formatINR),
+   the cart quantity stepper, order summary totals. */
+.font-display-nums {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* Overlay/drawer motion for the mobile nav drawer and search overlay
+   (Radix Dialog). Plain CSS keyframes rather than a Tailwind animation
+   plugin — Radix's own Presence component already waits for these to
+   finish before unmounting, so no extra JS is needed for exit
+   animations. Respects prefers-reduced-motion via the block below. */
+@keyframes sagar-overlay-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes sagar-overlay-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes sagar-drawer-in-left {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+@keyframes sagar-drawer-out-left {
+  from { transform: translateX(0); }
+  to { transform: translateX(-100%); }
+}
+@keyframes sagar-panel-in-top {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes sagar-panel-out-top {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(-8px); }
+}
+@keyframes sagar-sheet-in-bottom {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+@keyframes sagar-sheet-out-bottom {
+  from { transform: translateY(0); }
+  to { transform: translateY(100%); }
+}
+
+/* Hides scrollbar on horizontally-scrolling strips (bestsellers, mobile
+   gallery) while keeping them fully scrollable/swipeable — the scroll
+   affordance is visual (partial next card showing), not the OS scrollbar. */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ---- Festive light & motion primitives ----
+   Small, reusable pieces the hero/announcement bar/CTA build on — kept
+   here rather than duplicated inline so the "warm festive light"
+   language stays consistent everywhere it appears. */
+
+@keyframes shimmer-sweep {
+  0%,
+  100% {
+    transform: translateX(-120%);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  45% {
+    transform: translateX(120%);
+    opacity: 0;
+  }
+}
+
+@keyframes drift-float {
+  0%,
+  100% {
+    transform: translate(0, 0);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translate(6px, -14px);
+    opacity: 0.85;
+  }
+}
+
+@keyframes glow-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+/* A thin diagonal light sweep — used on the announcement bar and the
+   primary CTA. One pass every few seconds, never a constant shine. */
+.sagar-shimmer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.sagar-shimmer::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 40%;
+  background: linear-gradient(
+    100deg,
+    transparent 0%,
+    color-mix(in srgb, var(--sagar-champagne) 55%, transparent) 50%,
+    transparent 100%
+  );
+  animation: var(--animate-shimmer-sweep);
+}
+
+/* Ambient warm glow surface — a soft radial bloom of festive light,
+   layered behind headlines/CTAs. Never a hard-edged gradient. Position
+   (left/top/h/w) and opacity are supplied per-usage via Tailwind
+   utility classes — this only sets what every usage shares. */
+.sagar-glow {
+  position: absolute;
+  background: var(--glow-gold-soft);
+  filter: blur(40px);
+  pointer-events: none;
+}
+
+/* Fine gold foil rule — a micro-motif for section transitions,
+   discoverable rather than decorative. */
+.sagar-gold-rule {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--sagar-antique-gold) 50%,
+    transparent 100%
+  );
+  opacity: 0.5;
+}
+
+::selection {
+  background: var(--color-wine-100);
+  color: var(--color-wine-900);
+}
+
+/* Brand-tinted scrollbar — a small, easy-to-miss detail, but it's
+   exactly the kind of polish that separates a considered site from a
+   template with the OS default left untouched. */
+html {
+  scrollbar-color: var(--sagar-antique-gold) var(--sagar-warm-cream);
+  scrollbar-width: thin;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--sagar-warm-cream);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--sagar-antique-gold);
+  border: 2px solid var(--sagar-warm-cream);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--sagar-magenta-deep);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-wine-600);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
