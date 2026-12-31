@@ -1,89 +1,47 @@
 # SAGAR777
 
-Premium Indian women's ethnic-wear e-commerce site — M/S Sagar Sarees, Meerut.
+**An online store for a Meerut saree shop, where the owner approves every order and payment.**
 
-## What's built (Phase 2 through Phase 6.5)
+![Next.js](https://img.shields.io/badge/Next.js-000000?style=flat-square) ![React](https://img.shields.io/badge/React-20232A?style=flat-square) ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square) ![Tailwind](https://img.shields.io/badge/Tailwind-06B6D4?style=flat-square) ![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?style=flat-square) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square)
 
-- Next.js 15 App Router + TypeScript + Tailwind v4
-- Full design token system (`src/app/globals.css`) — wine/gold/shell/ink/emerald
-  palette grounded in bridal textile dyeing, Fraunces + Inter type pairing
-- Hand-rolled shadcn-style UI primitives (`Button`, `Badge`) — the shadcn CLI
-  needs `ui.shadcn.com`, unreachable from the build sandbox, so these were
-  written directly; fully compatible if you run the CLI yourself later
-- Homepage: announcement bar, responsive navbar with category dropdown and
-  mobile menu, editorial hero, featured collection grid, category showcase,
-  brand story, newsletter, footer with real SAGAR777 contact details
-- Product card with wishlist micro-interaction, discount badge, quick-view
-  reveal, stock status
-- Supabase client/server helpers (`src/lib/supabase/`), ready for Phase 4/5
-- `CLAUDE.md` — full project memory for continuing with Claude Code
-- `.env.example` — every environment variable documented, no real secrets
-- **Database** (`supabase/migrations/0001`–`0010`): full schema, RLS on
-  every table, and the entire order/payment state machine as ten
-  SECURITY DEFINER Postgres functions — see `docs/DATABASE.md` for the ER
-  diagram and function reference. Smoke-tested end-to-end locally,
-  including a stock-race-condition and role-bypass check. Not yet applied
-  to a real Supabase project — see `supabase/migrations/README.md`.
-- `src/lib/payments/` — `PaymentService` interface + `ManualUpiPayment`,
-  ready for `RazorpayPayment` to be added later without touching checkout
-- **Auth** (Phase 5): Supabase Auth email/password sign up, sign in, sign
-  out, forgot/reset password, session-refresh middleware, and route
-  protection — `/account/*` and `/checkout/*` require sign-in,
-  `/admin/*` requires `profiles.role = 'owner'` and is re-verified
-  server-side in addition to middleware. Customer dashboard shell
-  (Overview, Orders, Wishlist, Addresses, Security) and the owner console
-  shell are both live, with placeholders for sections that land in later
-  phases. Browsing, search, and wishlist/cart stay open to guests —
-  login is only required to place an order, per spec.
-- **Catalog** (Phase 6): `/collections`, `/collections/[slug]` (filters +
-  sort, URL-driven), `/products/[slug]` (gallery, variant selection, live
-  stock, related products), `/search` — all backed by the real
-  `products`/`categories`/`inventory` tables via `src/lib/catalog/`, with
-  clear empty states (never demo data) until real products exist.
-- **Security hardening** (Phase 6.5): `supabase/migrations/0011` — fixes
-  a confirmed privilege-escalation path (customers could self-promote to
-  owner) and locks down direct RPC access to `adjust_inventory`/
-  `log_audit_event`. Every fix was verified by actually attempting the
-  exploit against a real local Postgres instance, not just by reading
-  the SQL. Full writeup and exploit results are in `CLAUDE.md`.
+<p align="center"><img src="public/brand/sagar777-logo.png" alt="SAGAR777 logo" width="180"></p>
 
-## Run it locally
+## How an order works
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> Requested: customer orders
+    Requested --> PaymentPending: owner accepts
+    Requested --> Rejected: owner declines
+    PaymentPending --> PaymentSubmitted: customer pays by UPI
+    PaymentSubmitted --> Confirmed: owner verifies
+    PaymentSubmitted --> PaymentRejected: not received
+    PaymentRejected --> PaymentSubmitted: try again
+    Confirmed --> [*]
+```
+
+Stock is held when an order is requested and released if it falls through, so one saree cannot be sold twice. These steps are enforced inside the database, not only in the website.
+
+## What is built
+
+| | |
+|---|---|
+| 🛍️ **Shop** | Home, collections, filters, search, product pages with live stock |
+| 👤 **Accounts** | Sign up, sign in, password reset, protected pages |
+| 🧾 **Orders and payments** | The full flow above, as PostgreSQL functions |
+| 🔐 **Security** | Row-level security on every table. Customers cannot make themselves owner |
+
+🚧 **Still to do:** checkout screens, customer dashboard and the owner's product editor.
+
+## Run it
 
 ```bash
 npm install
-cp .env.example .env.local   # fill in Supabase values once Phase 4/5 are done
-npm run dev
+cp .env.example .env.local     # add your own Supabase URL and keys
+npm run dev                    # http://localhost:3000
 ```
 
-Open http://localhost:3000.
+Apply the files in [`supabase/migrations`](supabase/migrations) to your Supabase project first.
 
-Note: `next/font/google` needs internet access to fonts.googleapis.com — this
-works normally on your machine and on Vercel, it was only unreachable inside
-the isolated build sandbox used to generate this scaffold.
-
-## What's placeholder, deliberately
-
-- Product imagery is colored panels labeled "photography placeholder" —
-  swap for real campaign/product photography before launch, not stock photos
-- `src/lib/demo-products.ts` — six clearly-labeled demo products for design
-  review, not real inventory
-- Newsletter form has no submit handler yet
-
-## Next steps
-
-Continue with Claude Code from this folder — it will read `CLAUDE.md`
-automatically. Next up per the roadmap: Phase 7 (customer dashboard
-wired to real addresses/orders), then Phase 8 (cart + order request
-flow — this is what makes the product page's "Request This Style"
-button do something).
-
-## You still need to do this before anything above actually runs
-
-1. Create a Supabase project and apply `supabase/migrations/0001`–`0010`
-   (see `supabase/migrations/README.md`).
-2. Fill in `.env.local` from `.env.example` with your project's URL and
-   keys.
-3. In Supabase Auth settings, set the Site URL and add
-   `<your-url>/auth/callback` as a redirect URL.
-4. Add at least one product (via the Supabase table editor, since the
-   admin CMS is Phase 9) to see the catalog pages render real data.
+📄 [Database design](docs/DATABASE.md) · [Full build notes](docs/DETAILS.md)
