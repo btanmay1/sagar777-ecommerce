@@ -1,0 +1,10 @@
+stateDiagram-v2
+    direction LR
+    [*] --> Requested: customer orders
+    Requested --> PaymentPending: owner accepts
+    Requested --> Rejected: owner declines
+    PaymentPending --> PaymentSubmitted: customer pays by UPI
+    PaymentSubmitted --> Confirmed: owner verifies
+    PaymentSubmitted --> PaymentRejected: not received
+    PaymentRejected --> PaymentSubmitted: try again
+    Confirmed --> [*]

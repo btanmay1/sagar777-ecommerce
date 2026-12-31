@@ -8,18 +8,7 @@
 
 ## How an order works
 
-```mermaid
-stateDiagram-v2
-    direction LR
-    [*] --> Requested: customer orders
-    Requested --> PaymentPending: owner accepts
-    Requested --> Rejected: owner declines
-    PaymentPending --> PaymentSubmitted: customer pays by UPI
-    PaymentSubmitted --> Confirmed: owner verifies
-    PaymentSubmitted --> PaymentRejected: not received
-    PaymentRejected --> PaymentSubmitted: try again
-    Confirmed --> [*]
-```
+<p align="center"><img src="docs/diagrams/how-an-order-works.png" alt="How an order works: *" width="784"></p>
 
 Stock is held when an order is requested and released if it falls through, so one saree cannot be sold twice. These steps are enforced inside the database, not only in the website.
 
